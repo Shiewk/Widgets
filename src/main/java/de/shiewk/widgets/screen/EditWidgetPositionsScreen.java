@@ -3,8 +3,8 @@ package de.shiewk.widgets.screen;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import de.shiewk.widgets.Anchor;
 import de.shiewk.widgets.ModWidget;
-import de.shiewk.widgets.WidgetSettings;
 import de.shiewk.widgets.WidgetManager;
+import de.shiewk.widgets.WidgetSettings;
 import de.shiewk.widgets.utils.WidgetUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,7 +14,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import org.joml.Vector2i;
 
@@ -57,7 +56,9 @@ public class EditWidgetPositionsScreen extends AnimatedScreen implements WidgetV
     private int scaledWindowHeight = 1080;
 
     @Override
-    public void renderScreenContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void renderScreenContents(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
         this.scaledWindowWidth = context.guiWidth();
         this.scaledWindowHeight = context.guiHeight();
         long mt = Util.getNanos();
@@ -65,9 +66,9 @@ public class EditWidgetPositionsScreen extends AnimatedScreen implements WidgetV
 
         for (ModWidget widget : WidgetManager.getEnabledWidgets()) {
             final int ww = (int) (widget.width() * widget.getScaleFactor());
-            int wx = Mth.clamp(widget.getX(scaledWindowWidth), 0, this.width - ww);
+            int wx = Math.clamp(widget.getX(scaledWindowWidth), 0, this.width - ww);
             final int wh = (int) (widget.height() * widget.getScaleFactor());
-            int wy = Mth.clamp(widget.getY(scaledWindowHeight), 0, this.height - wh);
+            int wy = Math.clamp(widget.getY(scaledWindowHeight), 0, this.height - wh);
             if (selectedWidget == widget){
                 AlignResult alignedX = alignX(widget);
                 if (alignedX != null){
@@ -361,9 +362,9 @@ public class EditWidgetPositionsScreen extends AnimatedScreen implements WidgetV
             if (widget != null){
                 final WidgetSettings settings = widget.getSettings();
                 final int ww = (int) (widget.width() * widget.getScaleFactor());
-                int wx = Mth.clamp(widget.getX(scaledWindowWidth), 0, this.width - ww);
+                int wx = Math.clamp(widget.getX(scaledWindowWidth), 0, this.width - ww);
                 final int wh = (int) (widget.height() * widget.getScaleFactor());
-                int wy = Mth.clamp(widget.getY(scaledWindowHeight), 0, this.height - wh);
+                int wy = Math.clamp(widget.getY(scaledWindowHeight), 0, this.height - wh);
                 if (click.x() <= wx + ww + deltaX && click.x() >= wx + deltaX){
                     if (click.y() <= wy + wh + deltaY && click.y() >= wy + deltaY){
                         Anchor anchor = Anchor.getAnchor(scaledWindowWidth, scaledWindowHeight, (int) click.x(), (int) click.y());
@@ -405,7 +406,7 @@ public class EditWidgetPositionsScreen extends AnimatedScreen implements WidgetV
     protected void init() {
         super.init();
         this.addRenderableWidget(
-                new Button.Builder(
+                Button.builder(
                         Component.translatable(
                                 "widgets.ui.editPositions.snap",
                                 align ?

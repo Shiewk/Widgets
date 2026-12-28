@@ -89,7 +89,7 @@ public class WidgetConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
         final double time = getScreenTimeMs();
         if (time < 400){
             Matrix3x2fStack stack = context.pose().pushMatrix();
@@ -97,7 +97,7 @@ public class WidgetConfigScreen extends Screen {
             stack.translate((float) (width / 2d - (width * v / 2d)), (float) (height / 2d - (height * v / 2d)), stack);
             stack.scale(v, v, stack);
         }
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
 
         if (time < 400){
             context.pose().popMatrix();

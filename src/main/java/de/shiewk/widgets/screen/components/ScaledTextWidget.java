@@ -26,7 +26,7 @@ public class ScaledTextWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
         Matrix3x2fStack stack = context.pose().pushMatrix();
         stack.scale(scale);
         context.text(textRenderer, getMessage(), (int) (getX() / scale), (int) (getY() / scale), 0xffffffff, true);

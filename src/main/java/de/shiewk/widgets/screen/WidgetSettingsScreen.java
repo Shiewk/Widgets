@@ -33,7 +33,7 @@ public class WidgetSettingsScreen extends AnimatedScreen implements WidgetVisibi
     }
 
     @Override
-    public void renderScreenContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void renderScreenContents(GuiGraphicsExtractor context) {
         context.text(font, previewText, this.width * 3 / 4 - font.width(previewText) / 2, this.height / 50, 0xffffffff, false);
         widget.render(context, Util.getNanos(), font, (int) ((float) (this.width * 3) / 4 - (widget.width() * widget.getScaleFactor()) / 2), (int) ((float) this.height / 2 - (widget.height() * widget.getScaleFactor()) / 2));
     }

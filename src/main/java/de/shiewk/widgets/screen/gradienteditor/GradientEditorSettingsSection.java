@@ -2,29 +2,38 @@ package de.shiewk.widgets.screen.gradienteditor;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import de.shiewk.widgets.WidgetsMod;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import de.shiewk.widgets.WidgetManager;
-import de.shiewk.widgets.screen.ContextMenuScreen;
+import de.shiewk.widgets.WidgetsMod;
 import de.shiewk.widgets.color.GradientOptions;
 import de.shiewk.widgets.color.GradientPreset;
+import de.shiewk.widgets.screen.ContextMenuScreen;
 import de.shiewk.widgets.widgets.settings.GradientWidgetSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.MipmapStrategy;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
+import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.awt.*;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
@@ -81,7 +90,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
 
     @Override protected void extractListSeparators(@NonNull GuiGraphicsExtractor context) {}
     @Override protected void extractSelection(@NonNull GuiGraphicsExtractor context, @NonNull ListEntry entry, int color) {}
-    @Override protected void extractScrollbar(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY) {}
+    @Override protected void extractScrollbar(@NonNull GuiGraphicsExtractor context) {}
 
     public abstract static class ListEntry extends Entry<ListEntry> {
 
@@ -116,7 +125,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             int y = this.getContentY() + 2;
             int rowWidth = 110;
 
@@ -136,10 +145,10 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             slider.active = editor.colors.size() > 1;
             slider.setRectangle(getContentWidth(), getContentHeight(), getContentX(), getContentY());
-            slider.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            slider.extractRenderState(context);
             if (hovered && !slider.active) {
                 context.requestCursor(CursorTypes.NOT_ALLOWED);
                 slider.setTooltip(Tooltip.create(translatable("widgets.ui.gradientEditor.gradientSettings.addMoreColors")));
@@ -189,7 +198,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
 
     private class ToggleModeButtonEntry extends ListEntry {
 
-        private final Button button = new Button.Builder(empty(), this::press).build();
+        private final Button button = Button.builder(empty(), this::press).build();
 
         public ToggleModeButtonEntry() {
             refreshButtonValues();
@@ -210,10 +219,10 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             button.active = editor.colors.size() > 1;
             button.setRectangle(getContentWidth(), getContentHeight(), getContentX(), getContentY());
-            button.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            button.extractRenderState(context);
         }
 
         @Override
@@ -224,7 +233,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
 
     private class ImportButtonEntry extends ListEntry {
 
-        private final Button button = new Button.Builder(translatable("widgets.ui.gradientEditor.importOther"), this::press).build();
+        private final Button button = Button.builder(translatable("widgets.ui.gradientEditor.importOther"), this::press).build();
 
         private void press(Button button) {
             Screen currentScreen = minecraft.gui.screen();
@@ -256,9 +265,9 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             button.setRectangle(getContentWidth(), getContentHeight(), getContentX(), getContentY());
-            button.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            button.extractRenderState(context);
         }
 
         @Override
@@ -269,7 +278,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
 
     private class UsePresetButtonEntry extends ListEntry {
 
-        private final Button button = new Button.Builder(translatable("widgets.ui.gradientEditor.usePreset"), this::press).build();
+        private final Button button = Button.builder(translatable("widgets.ui.gradientEditor.usePreset"), this::press).build();
 
         private void press(Button button) {
             Screen currentScreen = minecraft.gui.screen();
@@ -287,9 +296,9 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             button.setRectangle(getContentWidth(), getContentHeight(), getContentX(), getContentY());
-            button.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            button.extractRenderState(context);
         }
 
         @Override
@@ -314,7 +323,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             double sliderProg = getComponentValue() / 255d;
 
             GradientOptions bg = new GradientOptions(100, 0, new int[]{getBackgroundStartColor(), getBackgroundEndColor()});
@@ -371,7 +380,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         private void setComponentValue(int val) {
-            val = Mth.clamp(val, 0, 255);
+            val = Math.clamp(val, 0, 255);
             final int currentColor = editor.getCurrentColor();
             int newColor = switch (component){
                 case 0 -> (currentColor & 0xff_00_ff_ff) | val << 16;
@@ -418,7 +427,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
 
     private class RemoveColorButtonEntry extends ListEntry {
 
-        private final Button button = new Button.Builder(translatable("widgets.ui.gradientEditor.removeColor"), this::press).build();
+        private final Button button = Button.builder(translatable("widgets.ui.gradientEditor.removeColor"), this::press).build();
 
         private void press(Button button) {
             button.active = false;
@@ -426,10 +435,10 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             button.active = editor.colors.size() > 1;
             button.setRectangle(getContentWidth(), getContentHeight(), getContentX(), getContentY());
-            button.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            button.extractRenderState(context);
         }
 
         @Override
@@ -472,9 +481,9 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             inputField.setRectangle(getContentWidth(), getContentHeight(), getContentX(), getContentY());
-            inputField.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            inputField.extractRenderState(context);
         }
 
         public void refreshText(){
@@ -503,7 +512,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
     private class ColorPickerEntry extends ListEntry {
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             context.fill(
                     getContentX(),
                     getContentY(),
@@ -512,7 +521,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
                     getBackgroundFillColor()
             );
             context.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     getOverlayTextureIdentifier(),
                     getContentX(), getContentY(),
                     0, 0,
@@ -562,21 +571,28 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
             return Color.HSBtoRGB(hueSlider.sliderProgress, 1, 1);
         }
 
-        private static Identifier OVERLAY_TEXTURE_ID;
 
-        public Identifier getOverlayTextureIdentifier(){
-            if (OVERLAY_TEXTURE_ID == null){
-                DynamicTexture texture = generateOverlayTexture();
-                OVERLAY_TEXTURE_ID = Identifier.fromNamespaceAndPath(WidgetsMod.MOD_ID, "textures/gui/generated/color-picker-overlay");
-                minecraft.getTextureManager().register(OVERLAY_TEXTURE_ID, texture);
-            }
-            return OVERLAY_TEXTURE_ID;
+    }
+
+    private static Identifier OVERLAY_TEXTURE_ID;
+
+
+    public Identifier getOverlayTextureIdentifier() {
+        if (OVERLAY_TEXTURE_ID == null) {
+            OVERLAY_TEXTURE_ID = Identifier.fromNamespaceAndPath(WidgetsMod.MOD_ID, "textures/gui/generated/color-picker-overlay");
+            // "register" is gone; register the provider instead
+            minecraft.getTextureManager().registerProvider(OVERLAY_TEXTURE_ID, ColorPickerOverlayTextureProvider.INSTANCE);
         }
+        return OVERLAY_TEXTURE_ID;
+    }
 
-        private DynamicTexture generateOverlayTexture() {
-            DynamicTexture texture = new DynamicTexture("widgets:textures/gui/generated/color-picker-overlay", 256, 256, false);
-            NativeImage image = texture.getPixels();
+    public record ColorPickerOverlayTextureProvider() implements TextureProvider<TextureContents, TextureResources> {
 
+        public static final ColorPickerOverlayTextureProvider INSTANCE = new ColorPickerOverlayTextureProvider();
+
+        @Override
+        public @NonNull TextureContents prepareState(ResourceManager resourceManager, Identifier identifier) {
+            NativeImage image = new NativeImage(256, 256, false);
             for (int x = 0; x < 256; x++) {
                 for (int y = 0; y < 256; y++) {
                     double alphaWhite = (255d - x) / 255d;
@@ -589,11 +605,35 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
                     image.setPixel(x, y, new Color(rgb, rgb, rgb, a).getRGB());
                 }
             }
-
-            texture.upload();
-            return texture;
+            return new TextureContents(
+                    image,
+                    new TextureMetadataSection(false, false, MipmapStrategy.AUTO, 0.0F)
+            );
         }
 
+        @Override
+        public @NonNull TextureContents missingState() {
+            return TextureContents.createMissing();
+        }
+
+        @Override
+        public @NonNull TextureResources createTexture(TextureContents state, Identifier identifier) {
+            AddressMode addressMode = state.clamp() ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT;
+            FilterMode minMag = state.blur() ? FilterMode.LINEAR : FilterMode.NEAREST;
+            GpuSampler sampler = RenderSystem.getSamplerCache()
+                    .getSampler(addressMode, addressMode, minMag, minMag, false);
+            return TextureResources.from2dImage(identifier::toString, state.image(), sampler);
+        }
+
+        @Override
+        public void dumpContents(@NonNull Identifier identifier, @NonNull Path outputDirectory, TextureResources texture) {
+            texture.dumpContents(identifier, outputDirectory);
+        }
+
+        @Override
+        public void releaseTexture(TextureResources texture) {
+            texture.close();
+        }
     }
 
     private class ColorPickerHueSliderEntry extends ListEntry {
@@ -610,7 +650,7 @@ public class GradientEditorSettingsSection extends ObjectSelectionList<GradientE
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             sliderGradient.fillHorizontal(context, 0, getContentX(), getContentY() + 1, getContentX() + getContentWidth(), getContentY() + getContentHeight() - 1);
             context.verticalLine( (int) (getContentX() + (getContentWidth() * sliderProgress)), getContentY() - 1, getContentY() + getContentHeight(), 0xff_ff_ff_ff);
 

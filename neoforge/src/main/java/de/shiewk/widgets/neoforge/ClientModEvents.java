@@ -10,7 +10,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.lifecycle.ClientStartedEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
@@ -47,10 +47,10 @@ public final class ClientModEvents {
     }
 
     @SubscribeEvent
-    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event){
+    public static void onRegisterHudLayers(RegisterHudLayersEvent event){
         event.registerAboveAll(
                 WidgetRenderer.LAYER_ID,
-                (ctx, _) -> NeoPlatformInterface.getInstance().getWidgets().getRenderer().renderWidgets(ctx)
+                (ctx) -> NeoPlatformInterface.getInstance().getWidgets().getRenderer().renderWidgets(ctx)
         );
     }
 

@@ -48,12 +48,16 @@ public class WidgetWidget extends AbstractWidget {
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
+        return this.active && this.visible && mouseX >= (double)this.getX() && mouseY >= (double)this.getY() && mouseX < (double)(this.getX() + this.width) && mouseY < (double)(this.getY() + this.height);
+    }
+
+    public boolean isMouseOverMain(double mouseX, double mouseY) {
         return this.active && this.visible && mouseX >= (double)this.getX() && mouseY >= (double)this.getY() && mouseX < (double)(this.getX() + this.width) && mouseY < (double)(this.getY() + this.height - 24);
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        boolean hover = this.isMouseOver(mouseX, mouseY);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        boolean hover = this.isMouseOver(context.mouseX(), context.mouseY());
         boolean widgetEnabled = widget.getSettings().isEnabled();
         context.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), hover ? COLOR_BG_HOVER : COLOR_BG);
         Matrix3x2fStack stack = context.pose().pushMatrix();
@@ -66,9 +70,9 @@ public class WidgetWidget extends AbstractWidget {
             FormattedCharSequence t = it.next();
             context.text(textRenderer, t, getX() + 5 + ((getWidth() - 5) / 2) - (textRenderer.width(t) / 2), y, COLOR_FG, false);
         }
-        this.renderToggleButton(context, mouseX, mouseY, widgetEnabled);
+        this.renderToggleButton(context, context.mouseX(), context.mouseY(), widgetEnabled);
 
-        if (hover || isMouseOverToggle(mouseX, mouseY)){
+        if (hover || isMouseOverToggle(context.mouseX(), context.mouseY())){
             context.requestCursor(CursorTypes.POINTING_HAND);
         }
 
@@ -80,7 +84,7 @@ public class WidgetWidget extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (isMouseOver(click.x(), click.y())){
+        if (isMouseOverMain(click.x(), click.y())){
             client.gui.setScreen(new WidgetSettingsScreen(client.gui.screen(), widget, onEdit));
             return true;
         } else if (isMouseOverToggle(click.x(), click.y())){

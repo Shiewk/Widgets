@@ -59,7 +59,7 @@ public class EnumWidgetSetting<T extends Enum<T>> extends WidgetSettingOption<T>
             COLOR_TEXT = new Color(255, 255, 255, 255).getRGB();
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
         final Font textRenderer = Minecraft.getInstance().font;
         int y = 0;
         int nx = 5;
@@ -71,6 +71,8 @@ public class EnumWidgetSetting<T extends Enum<T>> extends WidgetSettingOption<T>
                 y += 24;
                 nx = 5;
             }
+            int mouseX = context.mouseX();
+            int mouseY = context.mouseY();
             final boolean hover = mouseX <= bx - nx && mouseX >= bx - nx - 10 - textRendererWidth && mouseY <= y + 19 + getY() && mouseY >= y + getY();
             context.fill(bx - 10 - textRendererWidth - nx, y + getY(), bx - nx, y + 19 + getY(), constant == value ? COLOR_SELECTED : hover ? COLOR_UNSELECTED_HOVER : COLOR_UNSELECTED);
             context.text(textRenderer, name, bx - nx - 5 - textRendererWidth, y + 5 + getY(), COLOR_TEXT, true);

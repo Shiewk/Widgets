@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 
@@ -25,7 +24,7 @@ public class ToggleWidgetSetting extends WidgetSettingOption<Boolean> {
     }
 
     @Override
-    public @NotNull Boolean getValue(){
+    public Boolean getValue(){
         return value;
     }
 
@@ -47,7 +46,7 @@ public class ToggleWidgetSetting extends WidgetSettingOption<Boolean> {
                             COLOR_DISABLED_THUMB = new Color(255, 200, 200, 255).getRGB();
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
         int col = value ? COLOR_ENABLED : COLOR_DISABLED;
         int thumb = value ? COLOR_ENABLED_THUMB : COLOR_DISABLED_THUMB;
         int thumbLoc = (Util.getNanos() - toggleTime) < 300000000f ?
@@ -58,7 +57,7 @@ public class ToggleWidgetSetting extends WidgetSettingOption<Boolean> {
         context.fill(getX() + 2, getY() + 2, getX() + getWidth() - 2, getY() + getHeight() - 2, col);
         context.fill(thumbLoc, getY() + 4, thumbLoc + 12, getY() + getHeight() - 4, thumb);
 
-        if (this.isHovered(mouseX, mouseY)){
+        if (this.isHovered(context.mouseX(), context.mouseY())){
             context.requestCursor(CursorTypes.POINTING_HAND);
         }
     }

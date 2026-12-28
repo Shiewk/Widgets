@@ -1,20 +1,19 @@
 package de.shiewk.widgets.render.state;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import de.shiewk.widgets.WidgetsMod;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public final class HorizontalGradientGuiRenderState implements GuiElementRenderState {
 
-    private final RenderPipeline pipeline;
+    private final GuiPipeline pipeline;
     private final TextureSetup textureSetup;
     private final Matrix3x2f pose;
     private final ScreenRectangle scissorArea;
@@ -30,7 +29,7 @@ public final class HorizontalGradientGuiRenderState implements GuiElementRenderS
     private final int colorRight;
 
     private HorizontalGradientGuiRenderState(
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             TextureSetup textureSetup,
             Matrix3x2f pose,
             ScreenRectangle scissorArea,
@@ -61,7 +60,7 @@ public final class HorizontalGradientGuiRenderState implements GuiElementRenderS
     }
 
     @Override
-    public @NonNull RenderPipeline pipeline() {
+    public @NonNull GuiPipeline pipeline() {
         return pipeline;
     }
 
@@ -90,7 +89,7 @@ public final class HorizontalGradientGuiRenderState implements GuiElementRenderS
         WidgetsMod.platform().accessors().addGuiElement(
                 context,
                 new HorizontalGradientGuiRenderState(
-                        RenderPipelines.GUI,
+                        GuiPipeline.DEFAULT,
                         TextureSetup.noTexture(),
                         new Matrix3x2f(context.pose()),
                         WidgetsMod.platform().accessors().peekScissor(context),

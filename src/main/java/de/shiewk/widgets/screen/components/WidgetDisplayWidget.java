@@ -45,7 +45,7 @@ public class WidgetDisplayWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor context) {
         widget.render(context, Util.getNanos(), textRenderer, getX(), getY());
     }
 

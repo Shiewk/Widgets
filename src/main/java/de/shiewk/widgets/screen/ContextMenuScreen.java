@@ -96,9 +96,9 @@ public class ContextMenuScreen extends Screen implements WidgetVisibilityToggle 
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-        super.extractRenderState(context, mouseX, mouseY, deltaTicks);
-        parent.extractRenderState(context, -67, -67, deltaTicks);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        parent.extractRenderState(context);
         context.outline(
                 menuX,
                 menuY,
@@ -113,7 +113,7 @@ public class ContextMenuScreen extends Screen implements WidgetVisibilityToggle 
                 menuY + menuHeight,
                 0xff000000
         );
-        renderMenu(context, mouseX, mouseY);
+        renderMenu(context, context.mouseX(), context.mouseY());
     }
 
     public void renderMenu(GuiGraphicsExtractor context, int mouseX, int mouseY){

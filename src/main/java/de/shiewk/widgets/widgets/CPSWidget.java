@@ -6,8 +6,6 @@ import de.shiewk.widgets.widgets.settings.EnumWidgetSetting;
 import de.shiewk.widgets.widgets.settings.GradientWidgetSetting;
 import de.shiewk.widgets.widgets.settings.ToggleWidgetSetting;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.NotNull;
@@ -27,6 +25,9 @@ public class CPSWidget extends BasicTextWidget {
     private static final LongArrayList leftClicks = new LongArrayList();
     private static final LongArrayList middleClicks = new LongArrayList();
     private static final LongArrayList rightClicks = new LongArrayList();
+    private static boolean isClickingL = false;
+    private static boolean isClickingM = false;
+    private static boolean isClickingR = false;
 
     public static int getCPSLeft() {
         return leftClicks.size();
@@ -68,20 +69,35 @@ public class CPSWidget extends BasicTextWidget {
 
     public static void clickLeft() {
         if (countLeftClicks){
+            isClickingL = true;
             leftClicks.add(Util.getMillis());
         }
     }
 
     public static void clickMiddle() {
         if (countMiddleClicks){
+            isClickingM = true;
             middleClicks.add(Util.getMillis());
         }
     }
 
     public static void clickRight() {
         if (countRightClicks){
+            isClickingR = true;
             rightClicks.add(Util.getMillis());
         }
+    }
+
+    public static void releaseLeft(){
+        isClickingL = false;
+    }
+
+    public static void releaseMiddle(){
+        isClickingM = false;
+    }
+
+    public static void releaseRight(){
+        isClickingR = false;
     }
 
     @Override
@@ -123,10 +139,7 @@ public class CPSWidget extends BasicTextWidget {
     }
 
     private boolean isClicking() {
-        MouseHandler mouseHandler = Minecraft.getInstance().mouseHandler;
-        return (countLeftClicks && mouseHandler.isLeftPressed())
-                || (countRightClicks && mouseHandler.isRightPressed())
-                || (countMiddleClicks && mouseHandler.isMiddlePressed());
+        return isClickingL || isClickingM || isClickingR;
     }
 
     private @NotNull StringBuilder getClickText(int left, int middle, int right) {

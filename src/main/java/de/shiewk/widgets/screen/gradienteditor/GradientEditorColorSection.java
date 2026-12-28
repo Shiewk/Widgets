@@ -8,15 +8,15 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.IntSupplier;
@@ -69,9 +69,6 @@ public class GradientEditorColorSection extends ObjectSelectionList<GradientEdit
     protected void extractListSeparators(@NonNull GuiGraphicsExtractor context) {}
 
     @Override
-    protected void extractScrollbar(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY) {}
-
-    @Override
     public void setFocused(@Nullable GuiEventListener focused) {
         if (focused == null) return;
         if (focused instanceof ListEntry se && !se.canFocus()) return;
@@ -110,7 +107,7 @@ public class GradientEditorColorSection extends ObjectSelectionList<GradientEdit
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(@NonNull GuiGraphicsExtractor context, boolean hovered) {
             int color = this.color.getAsInt();
             int x = this.getX();
             int y = this.getContentY();
@@ -145,9 +142,9 @@ public class GradientEditorColorSection extends ObjectSelectionList<GradientEdit
     private static class ArrowDownEntry extends ListEntry {
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             context.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     TEXTURE_ARROW_DOWN,
                     getX() + 16,
                     getContentY() + 8,
@@ -171,7 +168,7 @@ public class GradientEditorColorSection extends ObjectSelectionList<GradientEdit
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             Component text = translatable("widgets.ui.gradientEditor.colors");
 
             int y = this.getContentY() + 2;
@@ -185,9 +182,9 @@ public class GradientEditorColorSection extends ObjectSelectionList<GradientEdit
 
     private class AddButtonEntry extends ListEntry {
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             context.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     TEXTURE_BUTTON_PLUS,
                     getX(),
                     getContentY(),
@@ -204,7 +201,7 @@ public class GradientEditorColorSection extends ObjectSelectionList<GradientEdit
                 context.setComponentTooltipForNextFrame(minecraft.font, List.of(
                         translatable("widgets.ui.gradientEditor.colors.add.tooltip.0"),
                         translatable("widgets.ui.gradientEditor.colors.add.tooltip.1")
-                ), mouseX, mouseY);
+                ), context.mouseX(), context.mouseY());
             }
         }
 

@@ -8,9 +8,9 @@ import de.shiewk.widgets.widgets.settings.ToggleWidgetSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.jspecify.annotations.NonNull;
@@ -51,7 +51,7 @@ public class EffectsWidget extends ResizableWidget {
             for (ActiveEffect effect : this.effects) {
                 if (showIcons){
                     context.blitSprite(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             effect.iconSprite,
                             posX + ox, posY + oy,
                             24, 24

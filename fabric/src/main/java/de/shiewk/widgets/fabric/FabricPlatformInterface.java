@@ -52,7 +52,7 @@ public final class FabricPlatformInterface
 
         HudElementRegistry.addLast(
                 WidgetRenderer.LAYER_ID,
-                (ctx, _) -> widgets.getRenderer().renderWidgets(ctx)
+                (ctx) -> widgets.getRenderer().renderWidgets(ctx)
         );
         KeyMappingHelper.registerKeyMapping(
                 this.settingsMapping = widgets.createSettingsKeyMapping()

@@ -19,7 +19,7 @@ public abstract class AnimatedScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
         double timeMs = (Util.getNanos() - creationTime) / 1000000d;
         final boolean shouldAnimate = timeMs < animationDurationMs;
         if (shouldAnimate){
@@ -27,16 +27,15 @@ public abstract class AnimatedScreen extends Screen {
             Matrix3x2fStack stack = context.pose().pushMatrix();
 
             stack.translate((float) -translation, 0, stack);
-            parent.extractRenderState(context, -67, -67, delta);
+            parent.extractRenderState(context);
             stack.translate(this.width, 0, stack);
-            mouseX -= (int) translation;
         }
-        super.extractRenderState(context, mouseX, mouseY, delta);
-        this.renderScreenContents(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
+        this.renderScreenContents(context);
         if (shouldAnimate){
             context.pose().popMatrix();
         }
     }
 
-    public abstract void renderScreenContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta);
+    public abstract void renderScreenContents(GuiGraphicsExtractor context);
 }

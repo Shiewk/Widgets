@@ -100,8 +100,9 @@ public record GradientOptions(GradientMode mode, float gradientSize, float gradi
     public void drawText(GuiGraphicsExtractor context, Font textRenderer, long timeNanos, Component displayText, int x, int y, boolean shadow) {
         if (colors.length == 1){
             context.text(textRenderer, displayText, x, y, colors[0], shadow);
+        } else {
+            this.drawText(context, textRenderer, timeNanos, displayText.getString(), x, y, shadow);
         }
-        this.drawText(context, textRenderer, timeNanos, displayText.getString(), x, y, shadow);
     }
 
     private void drawTextSweep(GuiGraphicsExtractor context, Font textRenderer, long timeNanos, String displayText, int x, int y, boolean shadow) {

@@ -62,7 +62,7 @@ public class GradientWidgetSetting extends WidgetSettingOption<GradientOptions> 
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
         final Font textRenderer = Minecraft.getInstance().font;
         final long n = Util.getNanos();
         GradientOptions gradient = this.getValue();
@@ -99,7 +99,7 @@ public class GradientWidgetSetting extends WidgetSettingOption<GradientOptions> 
                 true
         );
 
-        if (this.isHovered(mouseX, mouseY)){
+        if (this.isHovered(context.mouseX(), context.mouseY())){
             context.requestCursor(CursorTypes.POINTING_HAND);
         }
     }

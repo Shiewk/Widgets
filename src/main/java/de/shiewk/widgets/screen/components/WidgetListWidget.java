@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractScrollArea;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.ScrollableLayout;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -24,12 +26,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-public class WidgetListWidget extends AbstractScrollArea {
+public class WidgetListWidget extends AbstractWidget {
 
     public static final int COLUMN_SIZE = 208;
     private final Minecraft client;
     private List<ModWidget> widgets;
-    private final List<WidgetWidget> elements = new ArrayList<>();
+    private final List<AbstractWidget> elements = new ArrayList<>();
     private final Font textRenderer;
     private final Consumer<ModWidget> onEdit;
 
@@ -39,7 +41,7 @@ public class WidgetListWidget extends AbstractScrollArea {
     }
 
     public WidgetListWidget(int x, int y, int width, int height, Minecraft client, Font textRenderer, Consumer<ModWidget> onEdit) {
-        super(x, y, width, height, Component.empty(), AbstractScrollArea.defaultSettings(35));
+        super(x, y, width, height, Component.empty());
         this.client = client;
         this.widgets = loadWidgets(null);
         this.textRenderer = textRenderer;
@@ -57,22 +59,38 @@ public class WidgetListWidget extends AbstractScrollArea {
 
     private void init(){
         GridLayout gw = new GridLayout();
+        gw.defaultCellSetting().alignHorizontally(0.5f);
+        gw.defaultCellSetting().alignVertically(0.5f);
         gw.defaultCellSetting().padding(4, 4, 4, 4);
         final GridLayout.RowHelper adder = gw.createRowHelper(getColumns());
         for (ModWidget widget : widgets) {
             adder.addChild(new WidgetWidget(0, 0, 200, 100, client, widget, textRenderer, onEdit));
         }
-        FrameLayout.alignInRectangle(gw, getX(), getY(), this.getWidth(), this.contentHeight(), 0, 0);
+        FrameLayout.alignInRectangle(gw, getX(), getY(), this.getWidth() + 10, this.contentHeight(), 0, 0);
         gw.arrangeElements();
         this.elements.clear();
-        gw.visitWidgets(w -> this.addWidget((WidgetWidget) w));
+
+        // What is this?
+        ScrollableLayout layout = new ScrollableLayout(
+                client,
+                gw,
+                this.getHeight(),
+                AbstractScrollArea.defaultSettings(35),
+                0,
+                // Important: Do not change. I don't know what this is for, but changing it breaks the layout.
+                ScrollableLayout.ReserveStrategy.RIGHT,
+                null
+        );
+        layout.setPosition(getX(), getY());
+        layout.setMinWidth(getWidth());
+        layout.arrangeElements();
+        layout.visitWidgets(this::addWidget);
     }
 
-    protected void addWidget(WidgetWidget drawableElement) {
+    protected void addWidget(AbstractWidget drawableElement) {
         this.elements.add(drawableElement);
     }
 
-    @Override
     protected int contentHeight() {
         final int columns = getColumns();
         final int rows = (int) Math.ceil((double) widgets.size() / columns);
@@ -88,30 +106,33 @@ public class WidgetListWidget extends AbstractScrollArea {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
         context.enableScissor(getX(), getY(), getX()+width, getY()+height);
         Matrix3x2fStack stack = context.pose().pushMatrix();
-        stack.translate(0, (float) -scrollAmount(), stack);
-        for (WidgetWidget element : elements) {
-            element.extractRenderState(context, mouseX, (int) (mouseY + scrollAmount()), delta);
+        for (AbstractWidget element : elements) {
+            element.extractRenderState(context);
         }
         stack.popMatrix();
         context.disableScissor();
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        double mouseY = click.y();
-        double mouseX = click.x();
-        mouseY += scrollAmount();
-        MouseButtonEvent newClick = new MouseButtonEvent(mouseX, mouseY, click.buttonInfo());
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
         for (GuiEventListener element : elements) {
-            if (element.mouseClicked(newClick, doubled)){
-                client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            if (element.mouseClicked(event, doubleClick)){
+                client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+            }
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        for (GuiEventListener element : elements) {
+            if (element.mouseScrolled(x, y, scrollX, scrollY)){
                 return true;
             }
         }
-        return super.updateScrolling(newClick);
+        return false;
     }
 
     @Override
@@ -123,7 +144,6 @@ public class WidgetListWidget extends AbstractScrollArea {
 
     public void search(String query) {
         widgets = this.loadWidgets(query);
-        setScrollAmount(0);
         init();
     }
 }

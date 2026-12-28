@@ -59,8 +59,8 @@ public class GradientEditorScreen extends Screen implements WidgetVisibilityTogg
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-        super.extractRenderState(context, mouseX, mouseY, deltaTicks);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
         Matrix3x2fStack matrices = context.pose();
         long timeNanos = Util.getNanos();
@@ -105,12 +105,12 @@ public class GradientEditorScreen extends Screen implements WidgetVisibilityTogg
         int mainAreaX = colorSectionWidth + settingsSectionWidth;
         int mainAreaCenterX = mainAreaX + (mainAreaWidth / 2);
 
-        addRenderableOnly(new WidgetDisplayWidget(this.widget, this.font, mainAreaCenterX, (mainAreaHeight) / 2 + topBarHeight));
+        addRenderableWidget(new WidgetDisplayWidget(this.widget, this.font, mainAreaCenterX, (mainAreaHeight) / 2 + topBarHeight));
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
-        super.extractBackground(context, mouseX, mouseY, deltaTicks);
+    public void extractBackground(@NonNull GuiGraphicsExtractor context) {
+        super.extractBackground(context);
     }
 
     @Override

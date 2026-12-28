@@ -10,7 +10,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.NotNull;
 
 public class IntSliderWidgetSetting extends WidgetSettingOption<Integer> {
 
@@ -60,7 +59,7 @@ public class IntSliderWidgetSetting extends WidgetSettingOption<Integer> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
         int xp = valueToXPos(getValue());
         context.horizontalLine(getX() + 5, getX() + 155, getY() + 6, 0xffffffff);
         context.verticalLine(getX() + 4, getY() + 3, getY() + 10, 0xffffffff);
@@ -70,9 +69,9 @@ public class IntSliderWidgetSetting extends WidgetSettingOption<Integer> {
         context.text(textRenderer, String.valueOf(getValue()), getX() + 160, getY() + 3, 0xffffffff, true);
         if (clicked){
             this.changed = true;
-            this.value = Mth.clamp(xPosToValue(mouseX), minValue, maxValue);
+            this.value = Math.clamp(xPosToValue(context.mouseX()), minValue, maxValue);
         }
-        if (isHovering(mouseX, mouseY)){
+        if (isHovering(context.mouseX(), context.mouseY())){
             context.requestCursor(CursorTypes.RESIZE_EW);
         }
     }
@@ -99,7 +98,7 @@ public class IntSliderWidgetSetting extends WidgetSettingOption<Integer> {
     }
 
     @Override
-    public @NotNull Integer getValue() {
+    public Integer getValue() {
         return value;
     }
 

@@ -1,11 +1,13 @@
 package de.shiewk.widgets.utils;
 
-import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.TickRateManager;
+
+import java.util.function.BooleanSupplier;
 
 public class WidgetUtils {
 
@@ -32,7 +34,7 @@ public class WidgetUtils {
     }
 
     public static void playSound(SoundEvent ev){
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ev, 1f, 1f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(ev), 1f, 1f));
     }
 
     public static int fadeColor(int color1, int color2, double delta) {

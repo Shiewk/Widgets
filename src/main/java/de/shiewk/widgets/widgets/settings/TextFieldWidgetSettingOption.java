@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import de.shiewk.widgets.WidgetsMod;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
@@ -15,7 +14,7 @@ import org.jspecify.annotations.NonNull;
 
 public class TextFieldWidgetSettingOption extends WidgetSettingOption<String> {
 
-    private TextField textField = null;
+    private EditBox textField = null;
     private final Component initialValue;
     private final Component placeholder;
     private final boolean trim;
@@ -24,19 +23,6 @@ public class TextFieldWidgetSettingOption extends WidgetSettingOption<String> {
 
     private void setValue(String value){
         this.value = value;
-    }
-
-    public class TextField extends EditBox {
-
-        public TextField(Font textRenderer, int width, int height, Component text) {
-            super(textRenderer, width, height, text);
-            this.setResponder(value -> TextFieldWidgetSettingOption.this.setValue(TextFieldWidgetSettingOption.this.trim ? value.trim() : value));
-        }
-
-        @Override
-        public boolean isFocused() {
-            return TextFieldWidgetSettingOption.this.isFocused();
-        }
     }
 
     public TextFieldWidgetSettingOption(String id, Component name, Component initialValue, Component placeholder, boolean trim, int maxLength) {
@@ -49,10 +35,12 @@ public class TextFieldWidgetSettingOption extends WidgetSettingOption<String> {
 
     private void initializeTextField() {
         if (textField != null) return;
-        textField = new TextField(Minecraft.getInstance().font, this.getWidth(), this.getHeight(), Component.empty());
+        textField = new EditBox(Minecraft.getInstance().font, this.getWidth(), this.getHeight(), Component.empty());
         textField.setHint(placeholder);
         textField.setMaxLength(maxLength);
         textField.setValue(value.isEmpty() ? initialValue.getString() : value);
+        textField.setResponder(value -> TextFieldWidgetSettingOption.this.setValue(TextFieldWidgetSettingOption.this.trim ? value.trim() : value));
+        textField.setFocused(this.isFocused());
     }
 
     @Override
@@ -90,9 +78,9 @@ public class TextFieldWidgetSettingOption extends WidgetSettingOption<String> {
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
         initializeTextField();
-        textField.extractRenderState(context, mouseX, mouseY, delta);
+        textField.extractRenderState(context);
     }
 
     @Override
@@ -125,6 +113,14 @@ public class TextFieldWidgetSettingOption extends WidgetSettingOption<String> {
         super.setMaxRenderWidth(maxRenderWidth);
         initializeTextField();
         textField.setWidth(maxRenderWidth);
+    }
+
+    @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        // This calls Minecraft onTextInputFocusChange, which is required for the
+        // window to start accepting key inputs
+        if (textField != null) textField.setFocused(focused);
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.Command;
 import de.shiewk.widgets.screen.WidgetConfigScreen;
 import de.shiewk.widgets.platform.PlatformInterface;
+import de.shiewk.widgets.screen.gradienteditor.GradientEditorSettingsSection;
 import de.shiewk.widgets.widgets.*;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -61,6 +62,11 @@ public final class WidgetsMod {
 
     public void onClientStarted(){
         renderer.refreshAllSettings();
+
+        Minecraft.getInstance().getTextureManager().registerProvider(
+                Identifier.fromNamespaceAndPath("widgets", "gradient-editor"),
+                new GradientEditorSettingsSection.ColorPickerOverlayTextureProvider()
+        );
     }
 
     public void onClientStartTick(Minecraft client){
